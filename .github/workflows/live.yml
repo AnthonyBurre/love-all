@@ -2,15 +2,17 @@ name: Deploy live brackets
 
 # Fast path: fetch current brackets/scores from ESPN, reuse the last insights DB (from the
 # Release), and deploy docs/ to Pages. No heavy DB rebuild — runs cheaply on a schedule.
+#
+# The trigger is hourly all year, but the work follows the tour. While a draw we serve is
+# being played, each run polls ESPN and deploys fresh scores. Between events (and all
+# off-season) a run serves the cached scoreboards, probing each once a day, so the site it
+# builds is identical to the live one and the deploy is skipped. A manual run always deploys.
 on:
   workflow_dispatch:
   schedule:
     - cron: "5 * * * *"         # hourly at :05
 
-permissions:
-  contents: write             # persist the accumulating draw-history asset on the Release
-  pages: write
-  id-token: write
+permissions: {}               # granted per job below
 
 # Queue rather than cancel: a run cut off mid-way through its Release uploads or its Pages
 # deploy leaves the job half-done, and the next run is at most an hour behind anyway.
@@ -19,11 +21,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: write         # persist the accumulating draw-history asset on the Release
+      pages: read             # look up the live site's URL, to compare against it
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The version we ship on lives in .python-version
@@ -125,9 +129,52 @@ jobs:
             fi
           done
 
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      # A digest of every file the site serves, published with it, so the next run can tell
+      # whether its build differs from what is live. Compared against the live site itself
+      # rather than a record of the last deploy, so a deploy that failed is retried on the
+      # next run instead of being remembered as done. Anything unknown (no Pages URL yet,
+      # the site unreachable, no digest published) counts as changed.
+      - name: Compare with the live site
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          digest=$(cd docs && find . -type f ! -path ./data/fingerprint.txt -print0 \
+            | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          echo "$digest" > docs/data/fingerprint.txt
+          url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null || true)
+          live=""
+          if [ -n "$url" ]; then
+            live=$(curl -fsSL --max-time 20 "${url%/}/data/fingerprint.txt?t=$(date +%s)" \
+              2>/dev/null || true)
+          fi
+          if [ "$digest" = "$live" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "site unchanged since the last deploy ($digest) — skipping it"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "site changed: ${live:-<none live>} -> $digest"
+          fi
+
+      - if: ${{ steps.compare.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' }}
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: docs
 
+  # A separate job, not a step after the upload: GitHub's artifact listing is eventually
+  # consistent, and deploy-pages run right after the upload sometimes found "0 artifacts"
+  # and failed the whole run. The job hand-off gives the artifact time to show up, and a
+  # failed deploy can be re-run on its own without rebuilding.
+  deploy:
+    needs: build
+    if: ${{ needs.build.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
