@@ -47,6 +47,19 @@ MIX_COUNTS = ("gs", "fh_gs", "bh_gs", "rally_shots", "net_shots")
 SHIPPED_COUNTS = ("serve_pts", "second_pts", "serve_games", "return_games", "ret_pts",
                   "fh_gs", "bh_gs", "net_shots")
 OUT = DATA_DIR / "insights.duckdb"
+# The site opens this file in the browser with duckdb-wasm (pinned in docs/js/db.js), whose
+# DuckDB core is v1.1.1 and lags the Python one. Python duckdb 2.x writes a storage format
+# v1.1.1 refuses outright ("version number 999 ... can only read version 64"), and nothing in
+# CI opens the file in a browser, so the panels would just go dark after the next weekly
+# build. Pinning the format here keeps the shipped file readable whatever writes it. Raise it
+# only together with the wasm pin.
+SHIPPED_STORAGE = "v1.1.0"
+
+
+def open_shipped(path) -> "duckdb.DuckDBPyConnection":
+    """A fresh connection to a db the browser will read, in a format its DuckDB can open."""
+    return duckdb.connect(str(path), config={"storage_compatibility_version": SHIPPED_STORAGE})
+
 _ERA_RE = re.compile(r"^(?P<base>.+) \((?P<y0>\d{4})[–-](?P<y1>\d{4})\)$")
 # Only recent slam/1000 identities ship: completed events are archived going forward, so
 # older per-match charting status is never needed.
@@ -627,7 +640,7 @@ def build() -> int:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.unlink(missing_ok=True)     # fresh file: dropped tables must not ship forever
-    out = duckdb.connect(str(OUT))
+    out = open_shipped(OUT)
     tables = [("player_summary", summary), ("player_triggers", triggers),
               ("player_patterns", patterns), ("player_openings", openings),
               ("player_years", years), ("player_matches", matches_by_year), ("meta", meta),
