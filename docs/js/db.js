@@ -3,6 +3,8 @@
 //
 // The library is fetched from the CDN on first query rather than imported statically, so a
 // failed fetch only affects the parts that need the database, not the draw.
+// Its DuckDB core (v1.1.1) bounds the storage format insights.duckdb is written in: see
+// SHIPPED_STORAGE in site/build_insights.py, and raise that together with this pin.
 const DUCKDB_ESM = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm";
 
 let _conn = null;

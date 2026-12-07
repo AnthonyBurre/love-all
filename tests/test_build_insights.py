@@ -487,3 +487,16 @@ def test_the_serve_plot_prints_whole_or_not_at_all():
     assert all(pd.isna(s[c]) for c in build_insights.SERVE_PLOT)
     assert s.ace_rate == pytest.approx(0.5)      # on service points, which it clears
     assert {r["key"]: r["value"] for r in meta}["floor_serve_plot_M"] == 97
+
+
+def test_the_shipped_db_is_written_in_a_format_the_browser_can_open(tmp_path):
+    # The browser's DuckDB (duckdb-wasm 1.29.0, core v1.1.1) reads storage version 64 and
+    # refuses anything newer; duckdb 2.x writes 999 unless told otherwise. The version sits
+    # in the file header, right after the "DUCK" magic.
+    path = tmp_path / "shipped.duckdb"
+    con = build_insights.open_shipped(path)
+    con.execute("CREATE TABLE t AS SELECT 1 AS a")
+    con.close()
+    head = path.read_bytes()[:20]
+    assert head[8:12] == b"DUCK"
+    assert int.from_bytes(head[12:20], "little") == 64
