@@ -411,12 +411,17 @@
 }
 
 /* Photos from Wikimedia Commons, loaded from there (see portraits.js): one per era where a
-   dated photo exists, with its year, flush with the card's top and sides. */
+   dated photo exists, with its year, flush with the card's top and sides. Every photo is
+   shown whole (object-fit: contain, on a dark ground), never cropped: some are CC BY-SA,
+   which the page may show unaltered with credit but not adapt. */
+/* Inset by 10px on the dark ground, so the tier wedge in the corner never sits on a photo. */
 .eraphotos {
    display: grid;
-   gap: 2px;
+   gap: 6px;
    margin: -14px -16px 12px -18px;
-   height: 150px;
+   padding: 10px 10px 0;
+   height: 180px;
+   background: #1d2530;
 }
 
 .eraphotos.n2 {
@@ -424,25 +429,24 @@
 }
 
 .eraphotos figure {
-   position: relative;
+   display: flex;
+   flex-direction: column;
    margin: 0;
    overflow: hidden;
-   background: var(--cov-none);
+   background: #1d2530;
 }
 
 .eraphotos img {
    display: block;
+   flex: 1;
+   min-height: 0;
    width: 100%;
-   height: 100%;
-   object-fit: cover;
-   object-position: 50% 22%;
+   object-fit: contain;
 }
 
+/* The year sits under the photo, not over it, so no part of a photo is covered. */
 .eraphotos figcaption {
-   position: absolute;
-   left: 0;
-   bottom: 0;
-   padding: 3px 8px;
+   padding: 2px 8px;
    background: var(--ink);
    color: #fff;
    font-size: 12px;
@@ -450,7 +454,7 @@
    font-variant-numeric: tabular-nums;
 }
 
-/* The tier wedge stays on top of the photo. */
+/* The tier wedge stays visible over the strip's dark ground. */
 .eracard::before {
    z-index: 1;
 }

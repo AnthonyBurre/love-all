@@ -177,22 +177,38 @@ function table(p) {
   return d;
 }
 
-// Photos for a card, chosen by hand from the player's free-to-reuse Commons files: one from
-// each era where a good one exists. Picking automatically by date wasn't good enough (wide
-// court shots that crop to a net, an event poster, a blurry crop), so this lists file names
-// only, checked by eye; the images and their credits are fetched from Wikimedia when the card
-// shows. `year` stands in where the file carries no date. A player not listed gets no photo.
+// Photos for a card, chosen by hand from the player's Commons files: one from each era where
+// a good one exists. Picking automatically by date wasn't good enough (wide court shots,
+// an event poster, a blurry crop), so this lists file names only, checked by eye; the
+// images and their credits are fetched from Wikimedia when the card shows. `year` stands in
+// where the file carries no date. A player not listed gets no photo.
+//
+// Share-alike (CC BY-SA) files are allowed here because the page shows every photo whole,
+// never cropped (see .eraphotos img), with its credit. The share cards can't use them.
 const PHOTOS = {
   "Tim Henman": [{ file: "Tim Henman backhand volley Wimbledon 2004.jpg", year: 2004 }],
   "Andre Agassi": [{ file: "Agassi playing in argentina.jpg" }, { file: "Andre Agassi (2005).jpg" }],
   "Pete Sampras": [{ file: "Pete Sampras.jpg" }],
-  "Novak Djokovic": [{ file: "Novak Djokovic (2017).jpg" }],
+  "Alexander Zverev": [{ file: "Alexander Zverev (30004409818).jpg" }],
+  "Novak Djokovic": [{ file: "Novak Djokovic (2017).jpg" },
+    { file: "Novak Djokovic Paris 2024 Olympic Games (cropped).jpg" }],
   "Stefan Edberg": [{ file: "Stefan Edberg 2012-04-25 001.jpg" }],
   "Benoit Paire": [{ file: "Benoît Paire.png" }],
   "John Mcenroe": [{ file: "John McEnroe (1979).jpg" }],
   "Goran Ivanisevic": [{ file: "Goran Ivanisevic serve Wimbledon 2004 (cropped).jpg" }],
+  "David Ferrer": [{ file: "David Ferrer - Roland-Garros 2013 - 014.jpg" },
+    { file: "Ferrer US16 (21) (29749609722).jpg" }],
+  "Venus Williams": [{ file: "Venus Williams (14948553428).jpg" }],
+  "Karolina Pliskova": [{ file: "Karolína Plíšková (2023 DC Open) 03 (cropped).jpg" }],
+  "Martina Hingis": [{ file: "Hingis RG16 (10) (27331857371).jpg" }],
   "Ivan Lendl": [{ file: "Lendl in Rotterdam (cropped).jpg" }],
+  "Taylor Fritz": [{ file: "Fritz RG19 (23) (48199372707).jpg" },
+    { file: "Taylor Fritz (2025 DC Open) 02.jpg" }],
+  "Victoria Azarenka": [{ file: "Victoria Azarenka (41705054005).jpg" }],
   "Boris Becker": [{ file: "Boris Becker.jpg" }],
+  "Andy Murray": [{ file: "2015 Australian Open - Andy Murray 12 (cropped).jpg" }],
+  "Rafael Nadal": [{ file: "Rafael Nadal Roland Garros 2008.jpg" },
+    { file: "Rafael Nadal en 2024 (cropped).jpg" }],
 };
 
 const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : null);
@@ -202,7 +218,7 @@ const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : null);
 async function addPhotos(c, p) {
   const listed = PHOTOS[p.name] || [];
   const found = await Promise.all(listed.map((x) =>
-    portraits(p.name, { file: x.file, width: 360 })
+    portraits(p.name, { file: x.file, width: 360, shareAlike: true })
       .then(([r]) => r && { ...r, year: r.year || x.year || null })));
   const chosen = found.filter(Boolean);
   if (!chosen.length) return;
