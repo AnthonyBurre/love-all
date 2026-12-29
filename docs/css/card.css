@@ -1,0 +1,373 @@
+/* The share card (card.html). 600×750 CSS px, captured at 1.8× for a 1080×1350 image. Built
+   from style.css's own tokens and the panel's own sections, so only the frame is new. */
+
+.cardpage {
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+}
+
+/* The panel renders here first; it has to lay out (the donut and strips measure), so it is
+   moved off-screen rather than hidden. */
+.cardstage {
+  position: absolute;
+  left: -5000px;
+  top: 0;
+  width: 440px;
+}
+
+.cardstage .scrim {
+  display: none !important;
+}
+
+.cardstage .matchup {
+  position: static;
+  transform: none;
+  width: 440px;
+  height: auto;
+  max-height: none;
+}
+
+.sharecard {
+  position: relative;
+  width: 600px;
+  height: 750px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* --- the band: the site header, shrunk ---------------------------------------------- */
+.schead {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  padding: 14px 22px 12px;
+  background: linear-gradient(112deg, var(--acc) 0%, var(--acc-d) 55%,
+      color-mix(in srgb, var(--acc-d) 82%, #000) 100%);
+}
+
+.schead::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 40%;
+  background: linear-gradient(102deg, transparent 50%, rgba(255, 255, 255, .05) 50%);
+}
+
+.schead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--trim);
+  clip-path: polygon(0 0, 34% 0, 30% 100%, 0 100%);
+}
+
+.schead>* {
+  position: relative;
+  z-index: 1;
+}
+
+.scbrand {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--trim);
+}
+
+.sckind {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, .35);
+  color: rgba(255, 255, 255, .78);
+  font-weight: 700;
+}
+
+.scnames {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.scname {
+  display: grid;
+  grid-template-columns: 5px auto;
+  column-gap: 9px;
+  line-height: 1;
+}
+
+.scname.b {
+  margin-left: auto;
+  text-align: right;
+  grid-template-columns: auto 5px;
+}
+
+.scbar {
+  grid-row: 1 / span 2;
+  background: var(--a);
+}
+
+.scname.b .scbar {
+  grid-column: 2;
+  background: var(--b);
+}
+
+.scname.b .scfirst,
+.scname.b .sclast {
+  grid-column: 1;
+}
+
+.scfirst {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: .85;
+}
+
+.scflag {
+  margin-right: 6px;
+}
+
+.scname.b .scflag {
+  margin: 0 0 0 6px;
+  float: right;
+}
+
+.sclast {
+  margin-top: 3px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.scvs {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--trim);
+}
+
+.scev {
+  float: right;
+  color: #fff;
+  letter-spacing: .08em;
+}
+
+/* --- the body ------------------------------------------------------------------------ */
+.scbody {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px 22px 0;
+}
+
+.scsub {
+  margin: 6px 0 5px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.scsub span {
+  margin-left: 6px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+
+.scmet {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The lifted sections keep their panel styles; only their outer spacing changes. */
+.sharecard .tape {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.sharecard .pband {
+  margin: 0;
+}
+
+.sharecard .gsblock {
+  margin: 0;
+}
+
+/* Matchup card: the season pyramid and the ring share the first row. */
+.sctop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  column-gap: 16px;
+  align-items: start;
+}
+
+.sharecard .pband {
+  --covrow: var(--card-covrow, 9px);
+  --covbar: var(--card-covbar, 6px);
+}
+
+.sharecard .covtop {
+  font-size: 10.5px;
+  margin-bottom: 4px;
+}
+
+.sharecard .scring .dnstack {
+  margin-top: 0;
+}
+
+.sharecard .dn {
+  --dn-size: 120px;
+  --dn-pad: 58px;
+  padding-bottom: 0;
+}
+
+.sharecard .pbtops::before {
+  margin-bottom: 7px;
+}
+
+.sharecard .scrows {
+  margin-top: 6px;
+}
+
+.sharecard .tapemain>.pbcmp,
+.sharecard .scrows>.pbcmp {
+  margin-top: 8px;
+}
+
+.sharecard .pbcmp-row {
+  margin-top: 3px;
+}
+
+.sharecard .gsplot {
+  height: 100px;
+}
+
+.sharecard .gslabs {
+  margin-top: 4px;
+}
+
+/* Player card. One player, so the panel's second column is dropped wherever it appears. */
+.solo .covbar.b,
+.solo .covsum.b,
+.solo .covfoot .b,
+.solo .covrule.b,
+.solo .pbcmp-head .b,
+.solo .pbcmp-row>b.b {
+  display: none;
+}
+
+.solo .covrow {
+  grid-template-columns: 1fr 0;
+}
+
+.solo .pbtops::before {
+  background: var(--a);
+}
+
+.solo .pbcmp-head {
+  grid-template-columns: 1fr;
+}
+
+.solo .pbcmp-row {
+  grid-template-columns: 82px minmax(0, 1fr);
+}
+
+.solo {
+  --shot: var(--a);
+}
+
+.solo .scgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 22px;
+}
+
+.scstats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+  margin: 6px 0 12px;
+}
+
+.scstat b {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--a);
+  line-height: 1;
+}
+
+.scstat span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.solo .scsub {
+  margin-top: 10px;
+}
+
+.solo .seccol {
+  display: block;
+}
+
+.scsiglab {
+  margin: 4px 0 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.scnote {
+  margin: 8px 0 0;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.scsig .pcard2 {
+  margin-bottom: 8px;
+}
+
+.scsig .pdesc {
+  font-size: 11.5px;
+  line-height: 1.32;
+}
+
+/* --- the foot ------------------------------------------------------------------------ */
+.scfoot {
+  padding: 9px 22px 11px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+.scurl {
+  margin: 0 0 3px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--acc);
+}
+
+.sccredit {
+  margin: 0;
+  font-size: 8.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}

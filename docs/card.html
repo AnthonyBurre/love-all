@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Love All · share card</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231c6b45'/%3E%3Cpath d='M0 0h15L0 15Z' fill='%23cdf24a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/card.css" />
+</head>
+
+<!-- A shareable image of a player or a matchup, laid out at 600×750 CSS px and captured at 1.8×
+     (1080×1350, the 4:5 portrait every feed shows uncropped). The figures are the matchup
+     panel's own: the panel renders off-screen into #matchup and the card lifts its sections,
+     so a card can never disagree with the site.
+
+       card.html?a=Jannik%20Sinner&g=M                      a player
+       card.html?a=Jannik%20Sinner&b=Carlos%20Alcaraz&g=M   a matchup
+
+     Optional: ca/cb (countries, for flags), ev (the event line), theme (us-hard, aus-hard,
+     clay, or grass). scripts/render_cards.mjs captures it. -->
+
+<body class="cardpage">
+  <article class="sharecard" id="card" aria-busy="true"></article>
+
+  <!-- The panel's own mount points, kept off-screen. -->
+  <div class="cardstage" aria-hidden="true">
+    <aside id="matchup" class="matchup" hidden tabindex="-1">
+      <header class="mtop" id="matchupHead"></header>
+      <div class="mbody" id="matchupBody"></div>
+    </aside>
+    <div id="scrim" class="scrim" hidden></div>
+  </div>
+
+  <script type="module" src="./js/card.js"></script>
+</body>
+
+</html>
