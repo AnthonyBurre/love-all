@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Player eras · Love All</title>
+  <meta name="description" content="Most long tennis careers keep one style. These are the ones the Match Charting Project shows changing, shot by shot, measured against how the whole tour moved in the same years." />
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231c6b45'/%3E%3Cpath d='M0 0h15L0 15Z' fill='%23cdf24a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/eras.css" />
+</head>
+
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <!-- The site's sections. "How the game changed" is the tour-wide companion to this
+           page, not built yet, so it is shown but not linked. -->
+      <nav class="sitenav" aria-label="Sections">
+        <a href="./" class="brand">Love All</a>
+        <a href="./">Live draws</a>
+        <a href="./eras.html" aria-current="page">Player eras</a>
+        <span class="soon" title="Coming later">How the game changed</span>
+      </nav>
+      <h1>Player eras</h1>
+      <p class="billing">Most long careers keep one style from start to finish. These are the ones
+        that changed, measured shot by shot and set against how the whole tour moved in the same
+        years.</p>
+      <p class="meta" id="updated">loading…</p>
+    </div>
+  </header>
+
+  <nav class="controls wrap">
+    <div class="seg" id="genderTabs">
+      <button data-g="all" class="on">All</button>
+      <button data-g="M">Men</button>
+      <button data-g="W">Women</button>
+    </div>
+    <div class="legend eralegend">
+      <span class="chip t-rich">clear change</span>
+      <span class="chip t-some">likely change</span>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="erahow" aria-label="How to read this page">
+      <p>Each card splits one career into an early and a late half with the same number of
+        charted points. The dots are that player's seasons; the grey line is the tour in the same
+        seasons, so a change the whole tour made doesn't count as the player's.</p>
+      <p class="erakey" aria-hidden="true">
+        <span><svg width="12" height="12"><circle cx="6" cy="6" r="4" class="kdot"/></svg> a season of theirs</span>
+        <span><svg width="22" height="12"><line x1="2" x2="20" y1="6" y2="6" class="kmean"/></svg> their average in that era</span>
+        <span><svg width="22" height="12"><line x1="2" x2="20" y1="6" y2="6" class="ktour"/></svg> the tour</span>
+        <span><svg width="12" height="14"><line x1="6" x2="6" y1="1" y2="13" class="kcut"/></svg> where the career is cut</span>
+      </p>
+      <p><strong>Clear</strong> means the change shows up in at least 80% of resamples of the
+        player's matches. <strong>Likely</strong> means 50–80%. Careers below that are left off.
+        <a href="#method">How this is measured</a></p>
+    </section>
+    <div id="status" class="status">Loading…</div>
+    <section id="clear" class="erasec" hidden>
+      <h2 class="erah">Clear changes</h2>
+      <div class="eragrid" id="clearGrid"></div>
+    </section>
+    <section id="likely" class="erasec" hidden>
+      <h2 class="erah">Likely changes</h2>
+      <div class="eragrid" id="likelyGrid"></div>
+    </section>
+
+    <section id="method" class="eramethod">
+      <h2 class="erah">How this is measured</h2>
+      <p>Every charted point is decoded into ten style measures: where first serves go, aces,
+        double faults, slice, net play, forehand share, point length, groundstroke winners and
+        unforced errors. A career qualifies if it has at least 4,000 charted points across eight
+        or more years.</p>
+      <p>The career is cut in two by points. The test asks whether the early and late halves are
+        further apart than two <em>random</em> halves of the same matches. If they are more than
+        1.5 times further apart, the career is split. That alone splits about 40 careers, but
+        many sit right at the line, so each one is re-tested on 200 resamples of its matches,
+        and the share that still split is the figure on each card.</p>
+      <p>"Moved" is the size of the change after taking out the tour's own drift over those
+        years and the sampling noise in a career of that size, as a share of the typical distance between two <em>different</em> players. At
+        100% a player's late career would look like someone else entirely.</p>
+      <p><strong>Limits.</strong> The data is crowdsourced, and charting skews to big matches and
+        famous players. Its coverage and habits shift over time too, which the tour line only
+        partly corrects for. Women's careers are charted more thinly, so fewer of them clear the
+        bar; that says more about the data than about the players. The method is in
+        <a href="https://github.com/AnthonyBurre/love-all/tree/main/experiments/career_splits"
+          target="_blank" rel="noopener">experiments/career_splits</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p><strong>By Anthony Burre.</strong> Computed from the crowdsourced
+        <a href="https://github.com/JeffSackmann/tennis_MatchChartingProject" target="_blank" rel="noopener">Match
+          Charting Project</a>.
+      </p>
+      <p class="links">
+        <a href="https://github.com/AnthonyBurre/love-all" target="_blank" rel="noopener">Source on GitHub</a> ·
+        <a href="https://github.com/JeffSackmann/tennis_MatchChartingProject" target="_blank" rel="noopener">Contribute
+          charting</a>
+      </p>
+    </div>
+  </footer>
+
+  <div class="eratip" id="tip" hidden></div>
+  <script type="module" src="./js/eras.js"></script>
+</body>
+
+</html>

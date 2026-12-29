@@ -1,0 +1,357 @@
+/* The player eras page (eras.html). Builds on style.css: the header band, the segmented
+   control, the legend chips and the footer all come from there. */
+
+/* The site's sections, in the header band above the title. */
+.sitenav {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+   gap: 4px 18px;
+   font-size: 12px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: .12em;
+}
+
+.site-head .sitenav a {
+   color: var(--head-meta);
+   text-decoration: none;
+}
+
+.site-head .sitenav a:hover {
+   color: #fff;
+}
+
+.site-head .sitenav a[aria-current="page"] {
+   color: #fff;
+   box-shadow: inset 0 -2px 0 var(--trim);
+}
+
+.sitenav .brand {
+   letter-spacing: .16em;
+   margin-right: 6px;
+}
+
+.sitenav .soon {
+   color: var(--head-meta);
+   opacity: .6;
+   cursor: default;
+}
+
+.site-head .sitenav+h1 {
+   margin-top: 10px;
+}
+
+.eralegend .chip {
+   cursor: default;
+}
+
+.erahow {
+   max-width: 760px;
+   margin: 10px 0 6px;
+   font-size: 14px;
+   line-height: 1.55;
+   color: var(--muted);
+}
+
+.erahow p {
+   margin: 0 0 8px;
+}
+
+.erasec {
+   margin-top: 22px;
+}
+
+.erah {
+   font-size: 12px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: .1em;
+   color: var(--muted);
+   margin: 0 0 10px;
+}
+
+.eragrid {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+   gap: 14px;
+}
+
+.eranone {
+   color: var(--muted);
+   font-size: 14px;
+   margin: 0;
+}
+
+/* A card wears the tier's corner wedge, like the draw's match cards. */
+.eracard {
+   position: relative;
+   background: var(--card);
+   border: 1px solid var(--line);
+   padding: 14px 16px 12px 18px;
+   min-width: 0;
+}
+
+.eracard::before {
+   content: "";
+   position: absolute;
+   left: 0;
+   top: 0;
+   border: 9px solid transparent;
+   border-left-color: var(--tier);
+   border-top-color: var(--tier);
+}
+
+.eracard.t-rich {
+   --tier: var(--cov-rich);
+}
+
+.eracard.t-some {
+   --tier: var(--cov-some);
+}
+
+.eratop {
+   display: flex;
+   justify-content: space-between;
+   align-items: baseline;
+   gap: 10px;
+   flex-wrap: wrap;
+}
+
+.eraname {
+   margin: 0;
+   font-size: 19px;
+   font-weight: 800;
+   letter-spacing: -0.02em;
+}
+
+.erayears {
+   margin: 0;
+   font-size: 12.5px;
+   font-weight: 600;
+   color: var(--muted);
+   white-space: pre;
+   font-variant-numeric: tabular-nums;
+}
+
+.erasum {
+   margin: 6px 0 10px;
+   font-size: 15px;
+   font-weight: 700;
+   color: var(--acc-d);
+}
+
+.eramoved .lbl {
+   display: block;
+   font-size: 12.5px;
+   color: var(--ink);
+   margin-bottom: 4px;
+}
+
+.eramoved .bar {
+   height: 6px;
+   background: var(--cov-none);
+}
+
+.eramoved .fill {
+   height: 100%;
+   background: var(--a);
+}
+
+.erasize {
+   margin: 6px 0 4px;
+   font-size: 11.5px;
+   color: var(--muted);
+}
+
+.erarow {
+   border-top: 1px solid var(--line);
+   margin-top: 10px;
+   padding-top: 8px;
+}
+
+.erarowhead {
+   display: flex;
+   justify-content: space-between;
+   gap: 10px;
+   font-size: 13px;
+}
+
+.eralabel {
+   font-weight: 600;
+}
+
+.eravals {
+   white-space: nowrap;
+   font-variant-numeric: tabular-nums;
+}
+
+.eratour {
+   font-size: 11.5px;
+   color: var(--muted);
+   margin-top: 2px;
+}
+
+.erachart {
+   display: block;
+   width: 100%;
+   height: auto;
+   margin-top: 4px;
+   overflow: visible;
+}
+
+.erachart .tour {
+   fill: none;
+   stroke: var(--cov-thin);
+   stroke-width: 2;
+   stroke-linejoin: round;
+}
+
+.erachart .cut {
+   stroke: var(--muted);
+   stroke-width: 1;
+   stroke-dasharray: 3 3;
+}
+
+.erachart .eramean {
+   stroke: var(--a);
+   stroke-width: 2;
+   opacity: .45;
+}
+
+.erachart .dot {
+   fill: var(--a);
+   stroke: var(--card);
+   stroke-width: 2;
+}
+
+.erachart .hit {
+   fill: transparent;
+}
+
+.erachart .season {
+   cursor: default;
+   outline: none;
+}
+
+.erachart .season:hover .dot,
+.erachart .season:focus .dot {
+   r: 5;
+}
+
+.erachart .ax {
+   font-size: 10px;
+   fill: var(--muted);
+}
+
+.eraall {
+   margin-top: 10px;
+   font-size: 12.5px;
+}
+
+.eraall summary {
+   cursor: pointer;
+   font-weight: 700;
+   color: var(--acc-d);
+}
+
+.eraall table {
+   width: 100%;
+   border-collapse: collapse;
+   margin-top: 6px;
+   font-variant-numeric: tabular-nums;
+}
+
+.eraall th,
+.eraall td {
+   text-align: right;
+   padding: 3px 0 3px 8px;
+   border-bottom: 1px solid var(--line);
+}
+
+.eraall th:first-child,
+.eraall td:first-child {
+   text-align: left;
+   padding-left: 0;
+}
+
+.eraall th {
+   font-size: 11px;
+   color: var(--muted);
+   font-weight: 700;
+}
+
+.eraall .muted {
+   color: var(--muted);
+}
+
+.eramethod {
+   max-width: 760px;
+   margin-top: 34px;
+   font-size: 14px;
+   line-height: 1.6;
+}
+
+.eramethod p {
+   margin: 0 0 10px;
+}
+
+.eratip {
+   position: fixed;
+   z-index: 50;
+   pointer-events: none;
+   background: var(--ink);
+   color: #fff;
+   padding: 6px 9px;
+   font-size: 12px;
+   line-height: 1.45;
+   max-width: 240px;
+}
+
+.eratip .th {
+   font-weight: 700;
+}
+
+@media (max-width: 700px) {
+   .eragrid {
+      grid-template-columns: 1fr;
+   }
+
+   .site-head h1 {
+      font-size: 32px;
+   }
+}
+
+/* The chart key, drawn with the same marks as the charts. */
+.erakey {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 4px 18px;
+   font-size: 12.5px;
+}
+
+.erakey span {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+}
+
+.erakey .kdot {
+   fill: var(--a);
+}
+
+.erakey .kmean {
+   stroke: var(--a);
+   stroke-width: 2;
+   opacity: .45;
+}
+
+.erakey .ktour {
+   stroke: var(--cov-thin);
+   stroke-width: 2;
+}
+
+.erakey .kcut {
+   stroke: var(--muted);
+   stroke-dasharray: 3 3;
+}

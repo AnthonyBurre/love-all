@@ -32,7 +32,8 @@ NOISE_RATIO = 1.5       # split only if chronological gap > this × random-split
 R = 200                 # random-split repeats for the noise estimate
 
 
-def _vec(c: dict) -> np.ndarray:
+def _vec(c) -> np.ndarray:
+    c = defaultdict(float, c)
     pts = max(c["points"], 1)
     s1 = max(c["serve1"], 1)
     sp = max(c["serve_pts"], 1)
@@ -45,12 +46,17 @@ def _vec(c: dict) -> np.ndarray:
     ])
 
 
-def year_fingerprints(con, gender: str) -> dict:
-    """``player -> {years, vec:{y:vec}, cnt:{y:n}, total}`` style vectors per year."""
+def match_counts(con, gender: str) -> tuple[dict, dict]:
+    """``(player -> {match_id: counts}, match_id -> year)``: the raw tallies behind ``_vec``.
+
+    Kept per match, not per year, so a check can resample a career's matches (see
+    ``site/build_eras.py``); ``year_fingerprints`` sums them by year.
+    """
     acc: dict = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
+    year_of: dict = {}
     sql = (
-        "SELECT m.player1, m.player2, m.year, p.svr, p.first_serve, p.second_serve, "
-        "       p.pt_winner "
+        "SELECT m.match_id, m.player1, m.player2, m.year, p.svr, p.first_serve, "
+        "       p.second_serve, p.pt_winner "
         "FROM points p JOIN matches m USING (match_id) "
         "WHERE p.svr IN (1,2) AND p.pt_winner IN (1,2) AND m.gender = ? AND m.year IS NOT NULL"
     )
@@ -59,34 +65,35 @@ def year_fingerprints(con, gender: str) -> dict:
         batch = cur.fetchmany(100_000)
         if not batch:
             break
-        for p1, p2, year, svr, fs, ss, win in batch:
+        for mid, p1, p2, year, svr, fs, ss, win in batch:
             pt = parse_point(fs, ss, svr, win)
             if not pt.parse_ok or pt.server_won is None:
                 continue
+            year_of[mid] = year
             names = {1: p1, 2: p2}
             srv, ret = names[pt.server], names[pt.returner]
             for who in (srv, ret):
-                a = acc[who][year]
+                a = acc[who][mid]
                 a["points"] += 1
                 a["rlen"] += pt.rally_len
-            acc[srv][year]["serve_pts"] += 1
+            acc[srv][mid]["serve_pts"] += 1
             if pt.serve_in_play == 1 and pt.shots:
-                acc[srv][year]["serve1"] += 1
-                acc[srv][year][f"sv{pt.shots[0].direction}"] += 1
+                acc[srv][mid]["serve1"] += 1
+                acc[srv][mid][f"sv{pt.shots[0].direction}"] += 1
             if pt.outcome == "ace":
-                acc[srv][year]["aces"] += 1
+                acc[srv][mid]["aces"] += 1
             elif pt.outcome == "double_fault":
-                acc[srv][year]["dfs"] += 1
+                acc[srv][mid]["dfs"] += 1
             elif pt.outcome == "winner" and pt.last_hitter:
                 last = pt.shots[-1]
                 if stroke_kind(last.letter, last.is_serve) in ("drive", "slice"):
-                    acc[names[pt.last_hitter]][year]["gswin"] += 1
+                    acc[names[pt.last_hitter]][mid]["gswin"] += 1
             elif pt.outcome == "unforced_error" and pt.last_hitter:
-                acc[names[pt.last_hitter]][year]["unf"] += 1
+                acc[names[pt.last_hitter]][mid]["unf"] += 1
             for s in pt.shots:
                 if s.is_serve:
                     continue
-                a = acc[names[s.hitter]][year]
+                a = acc[names[s.hitter]][mid]
                 a["rally"] += 1
                 kind = stroke_kind(s.letter, False)
                 if kind == "slice":
@@ -95,17 +102,33 @@ def year_fingerprints(con, gender: str) -> dict:
                     a["net"] += 1
                 if kind in ("drive", "slice"):
                     a["fh" if s.side == "FH" else "bh"] += 1
+    return acc, year_of
 
-    out = {}
-    for player, years in acc.items():
-        ys = sorted(years)
-        out[player] = {
-            "years": ys,
-            "vec": {y: _vec(years[y]) for y in ys},
-            "cnt": {y: int(years[y]["points"]) for y in ys},
-            "total": int(sum(years[y]["points"] for y in ys)),
-        }
-    return out
+
+def fingerprint(matches: dict, year_of: dict, picks=None) -> dict:
+    """One player's ``{years, vec, cnt, total}`` from their per-match counts.
+
+    ``picks`` is an optional list of match ids (repeats allowed, for a bootstrap); by
+    default every match counts once.
+    """
+    years: dict = defaultdict(lambda: defaultdict(float))
+    for mid in (matches if picks is None else picks):
+        y = years[year_of[mid]]
+        for k, v in matches[mid].items():
+            y[k] += v
+    ys = sorted(years)
+    return {
+        "years": ys,
+        "vec": {y: _vec(years[y]) for y in ys},
+        "cnt": {y: int(years[y]["points"]) for y in ys},
+        "total": int(sum(years[y]["points"] for y in ys)),
+    }
+
+
+def year_fingerprints(con, gender: str) -> dict:
+    """``player -> {years, vec:{y:vec}, cnt:{y:n}, total}`` style vectors per year."""
+    acc, year_of = match_counts(con, gender)
+    return {player: fingerprint(m, year_of) for player, m in acc.items()}
 
 
 def standardizer(fp: dict, min_yr: int = 300):

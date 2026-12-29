@@ -346,7 +346,7 @@ def main(argv: list[str] | None = None) -> None:
     fdsub.add_parser("draws", help="fetch any newly-published draw sheet for live events")
     site = sub.add_parser("site", help="build site data artifacts")
     site.add_argument("what", choices=["build-insights", "build-match-details",
-                                      "build-brackets"])
+                                      "build-brackets", "build-eras"])
     sub.add_parser("validate", help="print the data-quality report")
     sub.add_parser("info", help="summarize the duckdb database")
 
@@ -389,6 +389,10 @@ def main(argv: list[str] | None = None) -> None:
             from match_charting_project.site import build_match_details
             n = build_match_details.build()
             print(f"  match details: {n:,} charted matches -> data/match_details/")
+        elif args.what == "build-eras":
+            from match_charting_project.site import build_eras
+            n = build_eras.build_eras()
+            print(f"  eras.json: {n} stable era splits -> data/eras.json")
         else:
             from match_charting_project.site import build_brackets
             n, copied, details = build_brackets.build()
