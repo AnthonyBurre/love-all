@@ -2,6 +2,8 @@
 // `match-charting-project site build-eras`). No database here; the file is a few hundred kB of
 // aggregates, so it loads whole.
 
+import { portraits, loaded } from "./portraits.js";
+
 const NS = "http://www.w3.org/2000/svg";
 const SHOWN = 3;         // measures drawn per card; the rest are in the table
 
@@ -175,8 +177,82 @@ function table(p) {
   return d;
 }
 
+// Photos for a card, chosen by hand from the player's free-to-reuse Commons files: one from
+// each era where a good one exists. Picking automatically by date wasn't good enough (wide
+// court shots that crop to a net, an event poster, a blurry crop), so this lists file names
+// only, checked by eye; the images and their credits are fetched from Wikimedia when the card
+// shows. `year` stands in where the file carries no date. A player not listed gets no photo.
+const PHOTOS = {
+  "Tim Henman": [{ file: "Tim Henman backhand volley Wimbledon 2004.jpg", year: 2004 }],
+  "Andre Agassi": [{ file: "Agassi playing in argentina.jpg" }, { file: "Andre Agassi (2005).jpg" }],
+  "Pete Sampras": [{ file: "Pete Sampras.jpg" }],
+  "Novak Djokovic": [{ file: "Novak Djokovic (2017).jpg" }],
+  "Stefan Edberg": [{ file: "Stefan Edberg 2012-04-25 001.jpg" }],
+  "Benoit Paire": [{ file: "Benoît Paire.png" }],
+  "John Mcenroe": [{ file: "John McEnroe (1979).jpg" }],
+  "Goran Ivanisevic": [{ file: "Goran Ivanisevic serve Wimbledon 2004 (cropped).jpg" }],
+  "Ivan Lendl": [{ file: "Lendl in Rotterdam (cropped).jpg" }],
+  "Boris Becker": [{ file: "Boris Becker.jpg" }],
+};
+
+const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : null);
+
+// Filled in once the card scrolls near the screen, so the page doesn't ask Wikimedia about
+// all nineteen players at once. With no usable photo the strip just stays away.
+async function addPhotos(c, p) {
+  const listed = PHOTOS[p.name] || [];
+  const found = await Promise.all(listed.map((x) =>
+    portraits(p.name, { file: x.file, width: 360 })
+      .then(([r]) => r && { ...r, year: r.year || x.year || null })));
+  const chosen = found.filter(Boolean);
+  if (!chosen.length) return;
+  const strip = el("div", `eraphotos n${chosen.length}`);
+  const imgs = [];
+  for (const x of chosen) {
+    const src = safeUrl(x.thumb);
+    if (!src) continue;
+    const fig = el("figure");
+    const img = el("img");
+    img.alt = `${display(p.name)}${x.year ? `, ${x.year}` : ""}`;
+    img.src = src;
+    fig.append(img);
+    if (x.year) fig.append(el("figcaption", null, String(x.year)));
+    strip.append(fig);
+    imgs.push([img, fig, x]);
+  }
+  const ok = await Promise.all(imgs.map(([img]) => loaded(img)));
+  const shown = imgs.filter((_, i) => ok[i]);
+  if (!shown.length) return;
+  imgs.forEach(([, fig], i) => { if (!ok[i]) fig.remove(); });
+  strip.className = `eraphotos n${shown.length}`;
+  c.prepend(strip);
+  // The licence credit every photo needs, linked to its Commons page.
+  const cr = el("p", "eracredit");
+  cr.append(shown.length > 1 ? "Photos: " : "Photo: ");
+  shown.forEach(([, , x], i) => {
+    if (i) cr.append("; ");
+    const a = el("a", null, x.credit);
+    const href = safeUrl(x.page);
+    if (href) { a.href = href; a.target = "_blank"; a.rel = "noopener"; }
+    cr.append(a);
+  });
+  c.append(cr);
+}
+
+const photoWatch = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      photoWatch.unobserve(e.target);
+      addPhotos(e.target, e.target._player);
+    }
+  }, { rootMargin: "400px 0px" })
+  : null;
+
 function card(p) {
   const c = el("article", `eracard ${p.stable ? "t-rich" : "t-some"}`);
+  c._player = p;
+  if (photoWatch) photoWatch.observe(c); else addPhotos(c, p);
   const top = el("header", "eratop");
   top.append(el("h3", "eraname", display(p.name)));
   const [a, b] = p.eras;
