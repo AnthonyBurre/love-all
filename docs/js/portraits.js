@@ -72,6 +72,12 @@ export function reusable(code) {
   return c === "cc0" || c.startsWith("pd") || /^cc-by-\d/.test(c);
 }
 
+// Share-alike photos, for a page that shows them unaltered beside their credit. A card that
+// crops or composites a photo must not use these (see reusable()).
+export function shareAlikeOk(code) {
+  return /^cc-by-sa-\d/.test(String(code || "").toLowerCase());
+}
+
 function yearOf(s) {
   const m = String(s || "").match(/\b(18|19|20)\d{2}\b/);
   return m ? Number(m[0]) : null;
@@ -119,10 +125,10 @@ async function categoryFiles(category, limit) {
 // Cached per name and options, as the promise, and dropped on failure so a retry can work.
 const cache = new Map();
 
-export function portraits(name, { max = 1, width = 480, file = null } = {}) {
-  const key = JSON.stringify([name, max, width, file]);
+export function portraits(name, { max = 1, width = 480, file = null, shareAlike = false } = {}) {
+  const key = JSON.stringify([name, max, width, file, shareAlike]);
   if (!cache.has(key)) {
-    cache.set(key, lookup(name, max, width, file).catch((e) => {
+    cache.set(key, lookup(name, max, width, file, shareAlike).catch((e) => {
       cache.delete(key);
       console.warn(`portrait for ${name}: ${e.message}`);
       return [];
@@ -131,11 +137,13 @@ export function portraits(name, { max = 1, width = 480, file = null } = {}) {
   return cache.get(key);
 }
 
-async function lookup(name, max, width, file) {
-  // A file named by hand skips Wikidata, for when its main photo isn't reusable.
+async function lookup(name, max, width, file, shareAlike = false) {
+  // A file named by hand skips Wikidata, for when its main photo isn't reusable. With
+  // shareAlike, a CC BY-SA file is allowed too, flagged so the caller shows it uncropped.
   if (file) {
-    return (await fileInfo([file], width)).filter((x) => reusable(x.licenceCode))
-      .map((x) => ({ ...x, source: "manual" }));
+    return (await fileInfo([file], width))
+      .filter((x) => reusable(x.licenceCode) || (shareAlike && shareAlikeOk(x.licenceCode)))
+      .map((x) => ({ ...x, source: "manual", shareAlike: shareAlikeOk(x.licenceCode) }));
   }
   const item = await playerItem(name);
   if (!item) return [];
