@@ -4,6 +4,21 @@
 
 const NS = "http://www.w3.org/2000/svg";
 const SHOWN = 3;         // measures drawn per card; the rest are in the table
+
+// Measures with a better end: more aces and winners, fewer double faults and errors. The
+// rest (where the serve goes, slice, net play, forehand share, point length) are style
+// choices with no better end, so they stay neutral.
+const GOOD = { ace_rate: 1, df_rate: -1, gs_winner_rate: 1, unforced_rate: -1 };
+const NEAR_ZERO = 0.2;   // a net shift under this many SDs is called no change
+
+// "better", "worse" or "style", judged on the change net of the tour's.
+function verdict(key, sh) {
+  const dir = GOOD[key];
+  if (!dir) return "style";
+  if (Math.abs(sh.z_adj) < NEAR_ZERO) return "flat";
+  return dir * sh.z_adj > 0 ? "better" : "worse";
+}
+const VERDICT_WORD = { better: "better", worse: "worse", flat: "no real change", style: "style" };
 let DATA = null;
 let gender = "all";
 
@@ -115,9 +130,12 @@ function chart(p, fi, feat) {
 function measureRow(p, feat) {
   const fi = DATA.features.indexOf(feat);
   const sh = p.shift[feat.key];
-  const row = el("div", "erarow");
+  const vd = verdict(feat.key, sh);
+  const row = el("div", `erarow v-${vd}`);
   const head = el("div", "erarowhead");
-  head.append(el("span", "eralabel", feat.label));
+  const lab = el("span", "eralabel", feat.label);
+  lab.append(" ", el("span", "eravd", VERDICT_WORD[vd]));
+  head.append(lab);
   const v = el("span", "eravals");
   v.append(el("b", null, fmt(sh.early, feat.unit)), " → ", el("b", null, fmt(sh.late, feat.unit)));
   head.append(v);
@@ -143,9 +161,12 @@ function table(p) {
   for (const key of p.order) {
     const f = DATA.features.find((x) => x.key === key);
     const sh = p.shift[key];
-    const tr = el("tr");
-    tr.append(el("td", null, f.label), el("td", null, fmt(sh.early, f.unit)),
-      el("td", null, fmt(sh.late, f.unit)),
+    const vd = verdict(key, sh);
+    const tr = el("tr", `v-${vd}`);
+    const name = el("td", null, f.label);
+    if (vd === "better" || vd === "worse") name.append(" ", el("span", "eravd", vd));
+    tr.append(name, el("td", null, fmt(sh.early, f.unit)),
+      el("td", "late", fmt(sh.late, f.unit)),
       el("td", "muted", fmtDelta(sh.tour_late - sh.tour_early, f.unit)));
     tb.append(tr);
   }

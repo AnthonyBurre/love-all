@@ -155,7 +155,44 @@
 
 .eramoved .fill {
    height: 100%;
-   background: var(--a);
+   background: var(--acc);
+}
+
+/* A measure's colour says which way it went: --up and --warn, the site's fixed "better" and
+   "worse" (they pass the colour-blind check as a pair), and slate for a style shift, which
+   has no better end. The word beside the label says the same thing without colour. */
+.erarow,
+.eraall tr {
+   --c: #3b4656;
+}
+
+.v-better {
+   --c: var(--up);
+}
+
+.v-worse {
+   --c: var(--warn);
+}
+
+.eravd {
+   font-size: 10px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: .08em;
+   color: var(--c);
+   margin-left: 4px;
+   white-space: nowrap;
+}
+
+.v-style .eravd,
+.v-flat .eravd {
+   color: var(--muted);
+}
+
+.eravals b:last-child,
+.eraall .late {
+   color: var(--c);
+   font-weight: 700;
 }
 
 .erasize {
@@ -200,10 +237,11 @@
    overflow: visible;
 }
 
+/* The tour sits back: lighter and thinner than the player's marks. */
 .erachart .tour {
    fill: none;
-   stroke: var(--cov-thin);
-   stroke-width: 2;
+   stroke: #bcc5d2;
+   stroke-width: 1.5;
    stroke-linejoin: round;
 }
 
@@ -214,13 +252,13 @@
 }
 
 .erachart .eramean {
-   stroke: var(--a);
+   stroke: var(--c);
    stroke-width: 2;
-   opacity: .45;
+   opacity: .6;
 }
 
 .erachart .dot {
-   fill: var(--a);
+   fill: var(--c);
    stroke: var(--card);
    stroke-width: 2;
 }
@@ -337,18 +375,18 @@
 }
 
 .erakey .kdot {
-   fill: var(--a);
+   fill: #3b4656;
 }
 
 .erakey .kmean {
-   stroke: var(--a);
+   stroke: #3b4656;
    stroke-width: 2;
-   opacity: .45;
+   opacity: .6;
 }
 
 .erakey .ktour {
-   stroke: var(--cov-thin);
-   stroke-width: 2;
+   stroke: #bcc5d2;
+   stroke-width: 1.5;
 }
 
 .erakey .kcut {
@@ -360,4 +398,14 @@
 .erachart .axcut {
    font-weight: 700;
    fill: var(--ink);
+}
+
+.kbetter {
+   color: var(--up);
+   font-weight: 700;
+}
+
+.kworse {
+   color: var(--warn);
+   font-weight: 700;
 }
