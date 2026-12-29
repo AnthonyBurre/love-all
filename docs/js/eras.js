@@ -99,8 +99,13 @@ function chart(p, fi, feat) {
     s.append(g);
   }
 
-  // end years on the axis
+  // The axis: the year the late era starts, at the cut and in bold, since it's the year the
+  // card is about; then the end years, each dropped if it would run into the cut's label.
+  const cutYear = p.eras[1].y0;
+  s.append(Object.assign(svg("text", { x: cx, y: H - 3, "text-anchor": "middle", class: "ax axcut" }),
+    { textContent: String(cutYear) }));
   for (const [yr, anchor] of [[y0, "start"], [y1, "end"]]) {
+    if (Math.abs(xs(yr) - cx) < 44 || yr === cutYear) continue;
     s.append(Object.assign(svg("text", { x: xs(yr), y: H - 3, "text-anchor": anchor, class: "ax" }),
       { textContent: String(yr) }));
   }

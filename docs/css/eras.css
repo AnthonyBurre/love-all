@@ -355,3 +355,9 @@
    stroke: var(--muted);
    stroke-dasharray: 3 3;
 }
+
+/* The year the late era starts, under the cut. */
+.erachart .axcut {
+   font-weight: 700;
+   fill: var(--ink);
+}
