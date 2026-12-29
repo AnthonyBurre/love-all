@@ -161,6 +161,52 @@
   letter-spacing: .08em;
 }
 
+/* Portraits: the full height of the band at its outer edges, faces kept by cropping from
+   the top. The band's text moves in to clear them. */
+.scpic {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 92px;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  z-index: 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+
+.scpic.b {
+  left: auto;
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%);
+}
+
+.pic-a .schead {
+  padding-left: 104px;
+}
+
+.pic-b .schead {
+  padding-right: 104px;
+}
+
+.solo.pic-a .schead {
+  padding-left: 22px;
+  padding-right: 136px;
+}
+
+.solo .scpic.a {
+  left: auto;
+  right: 0;
+  width: 120px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%);
+}
+
+/* The trim wedge sits over the photo. */
+.schead::after {
+  z-index: 2;
+}
+
 /* --- the body ------------------------------------------------------------------------ */
 .scbody {
   flex: 1;
@@ -255,6 +301,10 @@
 
 .sharecard .gsplot {
   height: 100px;
+}
+
+.haspics .gsplot {
+  height: 92px;
 }
 
 .sharecard .gslabs {

@@ -6,6 +6,7 @@
 import { openMatchup } from "./matchup.js";
 import { query } from "./db.js";
 import { flagEmoji } from "./flags.js";
+import { loaded, portraits } from "./portraits.js";
 
 const P = new URLSearchParams(location.search);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
@@ -85,6 +86,36 @@ async function meetings(a, b, g) {
       [g, a, b, b, a]);
     return r.length ? { n: Number(r[0].n), y0: r[0].y0 } : null;
   } catch (e) { return null; }
+}
+
+// Each player's photo from Wikimedia Commons, beside their name, with its credit in the foot.
+// `pa`/`pb` name a Commons file by hand; `photos=0` leaves them off. A player without a
+// reusable photo simply has none.
+async function addPortraits(card, sides) {
+  if (P.get("photos") === "0") return;
+  const got = await Promise.all(sides.map(([s, tag]) =>
+    portraits(s.name, { file: P.get(`p${tag}`) || null }).then((r) => r[0] || null)));
+  const credits = [];
+  await Promise.all(got.map(async (ph, i) => {
+    if (!ph) return;
+    const [s, tag] = sides[i];
+    const img = document.createElement("img");
+    img.className = `scpic ${tag}`;
+    img.alt = "";
+    img.src = ph.thumb;
+    card.querySelector(".schead").append(img);
+    if (!(await loaded(img))) { img.remove(); return; }
+    card.classList.add(`pic-${tag}`);
+    credits[i] = `${surname(s.name)}: ${ph.artist} (${ph.licence})`;
+  }));
+  const used = credits.filter(Boolean);
+  if (used.length) {
+    const p = document.createElement("p");
+    p.className = "sccredit";
+    p.textContent = `Photo${used.length > 1 ? "s" : ""}, cropped, via Wikimedia Commons: ${used.join("; ")}.`;
+    card.querySelector(".scfoot").append(p);
+    card.classList.add("haspics");
+  }
 }
 
 async function main() {
@@ -178,6 +209,7 @@ async function main() {
     put(".scrows", body.querySelector(".tape .pbcmp"));
     put(".scgs", gs && gs.querySelector(".gsblock"));
   }
+  await addPortraits(card, solo ? [[A, "a"]] : [[A, "a"], [B, "b"]]);
   // Notes and keys explain the panel; on an image they are clutter.
   for (const el of card.querySelectorAll(".figkey, .tapenote, details")) el.remove();
   // A long archetype or a fifth figure row can push the frame. The groundstroke plot is the
